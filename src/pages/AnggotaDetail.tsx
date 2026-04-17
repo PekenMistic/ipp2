@@ -185,7 +185,7 @@ const AnggotaDetail = () => {
       <AnggotaFormDialog
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        editData={anggota as any}
+        editData={anggota}
       />
     </DashboardLayout>
   );

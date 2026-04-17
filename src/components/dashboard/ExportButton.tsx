@@ -10,7 +10,7 @@ import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 
 type Column = { label: string; key: string };
-type Row = Record<string, any>;
+type Row = Record<string, unknown>;
 
 interface Props {
   data: Row[];

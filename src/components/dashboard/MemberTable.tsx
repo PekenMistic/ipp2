@@ -76,7 +76,7 @@ export function MemberTable() {
                 <td className="px-5 py-4 text-sm font-semibold text-foreground">{m.nama}</td>
                 <td className="px-5 py-4 text-sm text-muted-foreground">{m.role || "—"}</td>
                 <td className="px-5 py-4 text-sm text-muted-foreground hidden md:table-cell">
-                  {(m.org_units as any)?.nama ?? "—"}
+                  {typeof m.org_units === 'object' && m.org_units !== null && 'nama' in m.org_units ? (m.org_units as { nama: string }).nama : "—"}
                 </td>
                 <td className="px-5 py-4">
                   {m.status === "aktif" ? (

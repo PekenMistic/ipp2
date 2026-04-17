@@ -101,8 +101,9 @@ const DirektoriAnggota = () => {
       qc.invalidateQueries({ queryKey: ["report-role-stats"] });
       qc.invalidateQueries({ queryKey: ["stats-overview"] });
       qc.invalidateQueries({ queryKey: ["recent-activity"] });
-    } catch (err: any) {
-      toast({ title: "Gagal", description: err.message ?? "Terjadi kesalahan.", variant: "destructive" });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      toast({ title: "Gagal", description: errorMessage, variant: "destructive" });
     } finally {
       setDeleteLoading(false);
       setDeleteTarget(null);
@@ -142,7 +143,7 @@ const DirektoriAnggota = () => {
             />
           </div>
           <div className="flex gap-2">
-            <Select value={filterStatus} onValueChange={(v: any) => setFilterStatus(v)}>
+            <Select value={filterStatus} onValueChange={(v) => setFilterStatus(v)}>
               <SelectTrigger className="h-9 w-36 text-xs">
                 <Filter className="size-3.5 mr-1.5 text-muted-foreground" />
                 <SelectValue />

@@ -59,7 +59,7 @@ export function RecentActivity() {
         ...(bphRes.data ?? []).map((b) => ({
           id: "b-" + b.id,
           type: "bph" as const,
-          name: (b.anggota as any)?.nama ?? "—",
+          name: typeof b.anggota === 'object' && b.anggota !== null && 'nama' in b.anggota ? (b.anggota as { nama: string }).nama : "—",
           action: `ditunjuk sebagai ${b.jabatan}`,
           time: timeAgo(b.created_at),
           rawDate: b.created_at,

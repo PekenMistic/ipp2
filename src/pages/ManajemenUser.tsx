@@ -91,8 +91,9 @@ const ManajemenUser = () => {
         toast({ title: "Berhasil", description: `Role ${ROLE_LABELS[role]} berhasil dihapus.` });
       }
       qc.invalidateQueries({ queryKey: ["user-list"] });
-    } catch (err: any) {
-      toast({ title: "Gagal", description: err.message, variant: "destructive" });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      toast({ title: "Gagal", description: errorMessage, variant: "destructive" });
     } finally {
       setUpdatingRole(null);
     }
@@ -106,8 +107,9 @@ const ManajemenUser = () => {
       await supabase.from("user_roles").insert({ user_id: userId, role: newRole });
       toast({ title: "Berhasil", description: `Role berhasil diubah menjadi ${ROLE_LABELS[newRole]}.` });
       qc.invalidateQueries({ queryKey: ["user-list"] });
-    } catch (err: any) {
-      toast({ title: "Gagal", description: err.message, variant: "destructive" });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      toast({ title: "Gagal", description: errorMessage, variant: "destructive" });
     } finally {
       setUpdatingRole(null);
     }

@@ -92,8 +92,9 @@ export function AnggotaFormDialog({ open, onClose, editData }: Props) {
       qc.invalidateQueries({ queryKey: ["report-level-stats"] });
       qc.invalidateQueries({ queryKey: ["report-role-stats"] });
       onClose();
-    } catch (err: any) {
-      toast({ title: "Gagal", description: err.message ?? "Terjadi kesalahan.", variant: "destructive" });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      toast({ title: "Gagal", description: errorMessage, variant: "destructive" });
     } finally {
       setLoading(false);
     }

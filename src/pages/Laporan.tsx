@@ -77,10 +77,10 @@ const Laporan = () => {
   }));
 
   const exportBphData = (bphStats ?? []).map((b) => ({
-    nama: (b.anggota as any)?.nama ?? "—",
+    nama: typeof b.anggota === 'object' && b.anggota !== null && 'nama' in b.anggota ? (b.anggota as { nama: string }).nama : "—",
     jabatan: b.jabatan,
-    unit: (b.org_units as any)?.nama ?? "—",
-    level: (b.org_units as any)?.level ?? "—",
+    unit: typeof b.org_units === 'object' && b.org_units !== null && 'nama' in b.org_units ? (b.org_units as { nama: string }).nama : "—",
+    level: typeof b.org_units === 'object' && b.org_units !== null && 'level' in b.org_units ? (b.org_units as { level: string }).level : "—",
     periode_akhir: b.periode_akhir,
     status: b.isActive ? "Aktif" : "Selesai",
   }));
@@ -198,11 +198,11 @@ const Laporan = () => {
                 </tr>
               </thead>
               <tbody>
-                {(bphStats ?? []).map((b) => (
-                  <tr key={(b as any).id} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
-                    <td className="px-5 py-4 text-sm font-semibold text-foreground">{(b.anggota as any)?.nama ?? "—"}</td>
+                {(bphStats ?? []).map((b, idx) => (
+                  <tr key={`bph-${idx}`} className="border-b border-border/50 hover:bg-muted/20 transition-colors">
+                    <td className="px-5 py-4 text-sm font-semibold text-foreground">{typeof b.anggota === 'object' && b.anggota !== null && 'nama' in b.anggota ? (b.anggota as { nama: string }).nama : "—"}</td>
                     <td className="px-5 py-4 text-sm text-muted-foreground">{b.jabatan}</td>
-                    <td className="px-5 py-4 text-sm text-muted-foreground hidden md:table-cell">{(b.org_units as any)?.nama ?? "—"}</td>
+                    <td className="px-5 py-4 text-sm text-muted-foreground hidden md:table-cell">{typeof b.org_units === 'object' && b.org_units !== null && 'nama' in b.org_units ? (b.org_units as { nama: string }).nama : "—"}</td>
                     <td className="px-5 py-4 text-xs font-mono text-muted-foreground hidden sm:table-cell">{b.periode_akhir}</td>
                     <td className="px-5 py-4">
                       {b.isActive ? (

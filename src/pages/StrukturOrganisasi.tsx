@@ -99,8 +99,9 @@ const StrukturOrganisasi = () => {
       qc.invalidateQueries({ queryKey: ["org-provinces"] });
       qc.invalidateQueries({ queryKey: ["org-level-counts"] });
       qc.invalidateQueries({ queryKey: ["org-level-units"] });
-    } catch (err: any) {
-      toast({ title: "Gagal", description: err.message ?? "Terjadi kesalahan.", variant: "destructive" });
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Terjadi kesalahan.";
+      toast({ title: "Gagal", description: errorMessage, variant: "destructive" });
     } finally {
       setDeleteLoading(false);
       setDeleteTarget(null);
