@@ -1,14 +1,16 @@
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { motion } from "framer-motion";
-import { Building2, Plus, Pencil, Trash2, Mail, Phone, MapPin } from "lucide-react";
+import { Building2, Plus, Pencil, Trash2, Mail, Phone, MapPin, LayoutGrid, GitBranch, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { OrgUnitFormDialog } from "@/components/dashboard/OrgUnitFormDialog";
 import { DeleteConfirmDialog } from "@/components/dashboard/DeleteConfirmDialog";
+import { OrgUnitCluster } from "@/components/dashboard/OrgUnitCluster";
 import { toast } from "@/components/ui/use-toast";
 
 type OrgLevel = "pusat" | "provinsi" | "kabupaten" | "kecamatan" | "ranting";
@@ -40,6 +42,9 @@ const StrukturOrganisasi = () => {
   const [deleteTarget, setDeleteTarget] = useState<OrgUnit | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [activeLevel, setActiveLevel] = useState<OrgLevel>("provinsi");
+  const [viewMode, setViewMode] = useState<"grid" | "cluster">("grid");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterLevelCluster, setFilterLevelCluster] = useState<OrgLevel | "semua">("semua");
 
   const { data: pusat } = useQuery({
     queryKey: ["org-pusat"],
@@ -73,6 +78,28 @@ const StrukturOrganisasi = () => {
       return (data ?? []) as (OrgUnit & { org_units?: { nama: string } | null })[];
     },
     enabled: activeLevel !== "pusat" && activeLevel !== "provinsi",
+  });
+
+  const { data: allUnits } = useQuery({
+    queryKey: ["org-all-units"],
+    queryFn: async () => {
+      const { data } = await supabase.from("org_units").select("*").order("level").order("nama");
+      return (data ?? []) as OrgUnit[];
+    },
+  });
+
+  const { data: memberCounts } = useQuery({
+    queryKey: ["org-member-counts"],
+    queryFn: async () => {
+      const { data } = await supabase.from("anggota").select("org_unit_id, id", { count: "exact" });
+      const counts: Record<string, number> = {};
+      data?.forEach((item: any) => {
+        if (item.org_unit_id) {
+          counts[item.org_unit_id] = (counts[item.org_unit_id] ?? 0) + 1;
+        }
+      });
+      return counts;
+    },
   });
 
   const handleEdit = (unit: OrgUnit) => {
@@ -154,25 +181,101 @@ const StrukturOrganisasi = () => {
           <div className="w-px h-8 bg-border" />
         </div>
 
-        {/* Level filter tabs */}
-        <div className="flex gap-2 flex-wrap">
-          {(["provinsi", "kabupaten", "kecamatan", "ranting"] as OrgLevel[]).map((l) => (
+        {/* View mode toggle and filters */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          {/* View mode toggle */}
+          <div className="flex gap-2 bg-muted/30 rounded-lg p-1 border border-border/50">
             <button
-              key={l}
-              onClick={() => setActiveLevel(l)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors capitalize border ${
-                activeLevel === l
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/30"
+              onClick={() => setViewMode("grid")}
+              className={`px-3 py-1.5 rounded text-xs font-semibold uppercase tracking-wider transition-colors gap-1.5 flex items-center ${
+                viewMode === "grid"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {l}
+              <LayoutGrid className="size-3.5" />
+              Grid
             </button>
-          ))}
+            <button
+              onClick={() => setViewMode("cluster")}
+              className={`px-3 py-1.5 rounded text-xs font-semibold uppercase tracking-wider transition-colors gap-1.5 flex items-center ${
+                viewMode === "cluster"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <GitBranch className="size-3.5" />
+              Cluster
+            </button>
+          </div>
+
+          {/* Cluster view filters */}
+          {viewMode === "cluster" && (
+            <div className="flex flex-col sm:flex-row gap-2 sm:flex-1">
+              {/* Search */}
+              <div className="relative flex-1 max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <Input
+                  placeholder="Cari unit..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 bg-card border-border"
+                />
+              </div>
+
+              {/* Level filter */}
+              <select
+                value={filterLevelCluster}
+                onChange={(e) => setFilterLevelCluster(e.target.value as OrgLevel | "semua")}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider border border-border bg-card text-foreground transition-colors hover:border-primary/50"
+              >
+                <option value="semua">Semua Level</option>
+                <option value="pusat">Pusat</option>
+                <option value="provinsi">Provinsi</option>
+                <option value="kabupaten">Kabupaten</option>
+                <option value="kecamatan">Kecamatan</option>
+                <option value="ranting">Ranting</option>
+              </select>
+            </div>
+          )}
+
+          {/* Grid view level filter */}
+          {viewMode === "grid" && (
+            <div className="flex gap-2 flex-wrap">
+              {(["provinsi", "kabupaten", "kecamatan", "ranting"] as OrgLevel[]).map((l) => (
+                <button
+                  key={l}
+                  onClick={() => setActiveLevel(l)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors capitalize border ${
+                    activeLevel === l
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "border-border text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                  }`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Provinsi grid */}
-        {activeLevel === "provinsi" && (
+        {/* Cluster view */}
+        {viewMode === "cluster" && allUnits && (
+          <div className="mt-6">
+            <OrgUnitCluster
+              units={allUnits}
+              memberCounts={memberCounts}
+              isAdmin={isAdmin}
+              onEdit={handleEdit}
+              onDelete={(unit) => setDeleteTarget(unit)}
+              searchQuery={searchQuery}
+              filterLevel={filterLevelCluster}
+            />
+          </div>
+        )}
+
+        {/* Grid view - Provinsi grid */}
+        {viewMode === "grid" && activeLevel === "provinsi" && (
           provinces && provinces.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {provinces.map((prov, i) => (
@@ -211,8 +314,8 @@ const StrukturOrganisasi = () => {
           )
         )}
 
-        {/* Other levels grid */}
-        {activeLevel !== "provinsi" && (
+        {/* Grid view - Other levels grid */}
+        {viewMode === "grid" && activeLevel !== "provinsi" && (
           levelUnits && levelUnits.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {levelUnits.map((unit, i) => (
